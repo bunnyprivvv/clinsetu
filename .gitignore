@@ -1,0 +1,26 @@
+# Node.js
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+backend/__pycache__/
+backend/services/__pycache__/
+
+# Environment & Local Databases
+.env
+.env.local
+*.db
+backend/clinsetu.db
+backend/uploads/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

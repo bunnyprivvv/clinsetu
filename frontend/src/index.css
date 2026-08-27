@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-900 font-sans antialiased min-h-screen;
+  }
+}
+
+.kiosk-btn {
+  @apply text-xl font-bold py-5 px-8 rounded-2xl shadow-md border-2 transition-all transform active:scale-95 focus:outline-none flex items-center justify-center gap-4;
+}
+
+.kiosk-btn-primary {
+  @apply bg-teal-600 hover:bg-teal-700 text-white border-teal-500 shadow-teal-900/10;
+}
+
+.kiosk-btn-secondary {
+  @apply bg-white hover:bg-slate-50 text-slate-800 border-slate-300 shadow-slate-200;
+}
+
+.waveform-bar {
+  animation: pulseHeight 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulseHeight {
+  0% { height: 12px; }
+  100% { height: 48px; }
+}
+
+.badge-verified {
+  @apply bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+}
+
+.badge-warning {
+  @apply bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+}
+
+.badge-critical {
+  @apply bg-rose-100 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+}
+
+.badge-info {
+  @apply bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+}

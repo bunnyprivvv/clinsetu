@@ -1,0 +1,385 @@
+import React, { useState } from 'react';
+import { Stethoscope, AlertTriangle, FileText, CheckCircle2, ShieldCheck, Clock, ExternalLink, Edit3, Send, ChevronRight, Eye, Check, X } from 'lucide-react';
+
+export default function DoctorDashboard({ activeScene }) {
+  const [selectedFact, setSelectedFact] = useState(null);
+  const [doctorNotes, setDoctorNotes] = useState("Patient interviewed in person. Confirmed Metformin 850mg dosage post-discharge. Adjusted to 500mg due to mild GI intolerance.");
+  const [isVerified, setIsVerified] = useState(activeScene >= 11);
+  const [showFhirPreview, setShowFhirPreview] = useState(false);
+
+  const patient = {
+    id: "pat-101",
+    name: "Rameshchandra Patil",
+    age: 65,
+    gender: "Male",
+    abha_id: "91-8823-1049-2094",
+    visit_id: "enc-501",
+    token: "A-42",
+    opd: "Cardiology / Internal Medicine OPD"
+  };
+
+  const clinicalFacts = [
+    {
+      id: 1,
+      category: "Chief Complaint",
+      title: "Chest Discomfort",
+      detail: "Gradual onset over ~3 weeks, intermittent tightness",
+      source: "Patient Voice (Marathi Multimodal STT)",
+      snippet: "मला तीन आठवड्यांपासून छातीत अस्वस्थता जाणवत आहे (Marathi Audio 00:04)",
+      confidence: "95%",
+      status: "unverified"
+    },
+    {
+      id: 2,
+      category: "Condition",
+      title: "Type 2 Diabetes Mellitus",
+      detail: "Reported by patient & documented in records",
+      source: "Discharge Summary (Sahyadri Hospital)",
+      snippet: "Diagnosis: Type 2 Diabetes Mellitus - 14/06/2025",
+      confidence: "96%",
+      status: "verified"
+    },
+    {
+      id: 3,
+      category: "Medication Conflict",
+      title: "Metformin Dosage Discrepancy",
+      detail: "Patient statement: 500 mg BD vs Document record: 850 mg BD",
+      source: "MULTIMODAL CONFLICT DETECTOR",
+      snippet: "Patient verbal: 500mg | Discharge Summary doc-01: 850mg BD",
+      confidence: "88%",
+      status: "conflict",
+      conflict_msg: "CRITICAL: Patient reported 500mg verbally, but Discharge Summary lists 850mg."
+    },
+    {
+      id: 4,
+      category: "Medication",
+      title: "Amlodipine",
+      detail: "5 mg OD for Hypertension",
+      source: "Scanned Prescription (10/01/2025)",
+      snippet: "Rx: Tab Amlodipine 5mg OD for Essential Hypertension",
+      confidence: "94%",
+      status: "verified"
+    },
+    {
+      id: 5,
+      category: "Investigation",
+      title: "HbA1c Glycated Hemoglobin",
+      detail: "8.2 % (Elevated Glycemic Control)",
+      source: "Metropolis Pathology Report (14/06/2025)",
+      snippet: "Glycated Hemoglobin (HbA1c): 8.2% (Ref <5.7%)",
+      confidence: "99%",
+      status: "verified"
+    }
+  ];
+
+  const handleVerifyAndSend = () => {
+    setIsVerified(true);
+    setShowFhirPreview(true);
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+      
+      {/* Patient Header Banner */}
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white font-extrabold text-xl flex items-center justify-center shadow-md">
+            {patient.name[0]}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-bold text-slate-900">{patient.name}</h2>
+              <span className="text-xs bg-slate-100 font-bold px-2 py-0.5 rounded text-slate-700">{patient.age}Y / {patient.gender}</span>
+              <span className="badge-verified">ABHA Linked</span>
+            </div>
+            <p className="text-xs text-slate-500 font-medium">
+              ABHA: <span className="font-mono text-slate-800">{patient.abha_id}</span> • OPD Token <span className="font-bold text-teal-700">{patient.token}</span> ({patient.opd})
+            </p>
+          </div>
+        </div>
+
+        {/* Doctor Verification Status */}
+        <div className="flex items-center gap-3">
+          {isVerified ? (
+            <span className="badge-verified text-sm px-3 py-1.5 font-bold">
+              <CheckCircle2 className="w-4 h-4" /> Clinician Verified & Sent to HIS
+            </span>
+          ) : (
+            <span className="badge-warning text-sm px-3 py-1.5 font-bold">
+              <AlertTriangle className="w-4 h-4" /> Clinician Review Pending
+            </span>
+          )}
+
+          <button
+            onClick={handleVerifyAndSend}
+            disabled={isVerified}
+            className={`px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              isVerified
+                ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                : 'bg-teal-600 hover:bg-teal-700 text-white shadow-md shadow-teal-600/20'
+            }`}
+          >
+            <Send className="w-4 h-4" /> Verify & Send to HIS
+          </button>
+        </div>
+      </div>
+
+      {/* Warning/Conflict Alert Box */}
+      <div className="bg-amber-50 border-2 border-amber-300 p-4 rounded-2xl space-y-2">
+        <div className="flex items-center justify-between text-amber-900 font-bold text-sm">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-amber-600" />
+            AI Conflict Detection Engine (1 Discrepancy Found)
+          </div>
+          <span className="badge-critical">Requires Doctor Action</span>
+        </div>
+        <p className="text-xs text-amber-800 leading-relaxed">
+          <strong>Medication Dosage Mismatch:</strong> Patient reported Metformin 500mg verbally during voice history, but scanned Discharge Summary (14/06/2025) lists Metformin 850mg BD.
+        </p>
+      </div>
+
+      {/* Main Grid Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Left 2 Columns: Structured Pre-Consultation Summary */}
+        <div className="lg:col-span-2 space-y-6">
+          
+          {/* Chief Complaint & HPI Card */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                <FileText className="w-4 h-4 text-teal-600" /> Chief Complaint & History of Present Illness (HPI)
+              </h3>
+              <span className="text-[10px] text-slate-400 font-semibold">AI Structuring Disclaimer</span>
+            </div>
+            <div className="space-y-2 text-xs text-slate-700 leading-relaxed">
+              <p>
+                <strong>Chief Complaint:</strong> Chest Discomfort for approximately 3 weeks duration.
+              </p>
+              <p>
+                <strong>HPI Summary:</strong> 65-year-old male presents with gradual onset chest discomfort over the past 21 days. Reports history of Type 2 Diabetes Mellitus and Hypertension. States taking daily oral hypoglycemic and antihypertensive medications. Patient was uncertain of exact tablet names verbally, supplemented by paper document scanner.
+              </p>
+            </div>
+          </div>
+
+          {/* Evidence-Linked Clinical Facts Matrix */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-teal-600" /> Evidence-Linked Clinical Facts
+              </h3>
+              <span className="text-xs text-slate-500 font-medium">Click fact to view original source evidence</span>
+            </div>
+
+            <div className="space-y-2">
+              {clinicalFacts.map((fact) => (
+                <div
+                  key={fact.id}
+                  onClick={() => setSelectedFact(fact)}
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                    fact.status === 'conflict'
+                      ? 'border-amber-300 bg-amber-50/60 hover:bg-amber-100/80'
+                      : 'border-slate-200 bg-slate-50 hover:bg-slate-100/80'
+                  }`}
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-xs text-slate-900">{fact.title}</span>
+                      <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded text-slate-700 font-semibold">{fact.category}</span>
+                      {fact.status === 'conflict' && <span className="badge-critical text-[10px]">Conflict</span>}
+                    </div>
+                    <p className="text-xs text-slate-600">{fact.detail}</p>
+                    <div className="text-[10px] text-teal-700 font-semibold flex items-center gap-1">
+                      Source: {fact.source} • Confidence: {fact.confidence}
+                    </div>
+                  </div>
+                  <Eye className="w-4 h-4 text-slate-400 hover:text-teal-600" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Reconstructed Chronological Timeline */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <Clock className="w-4 h-4 text-teal-600" /> Reconstructed Temporal Timeline (2019 - 2026)
+            </h3>
+            
+            <div className="relative border-l-2 border-slate-200 ml-3 space-y-4 pl-5 text-xs">
+              <div className="relative">
+                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-white"></div>
+                <span className="font-bold text-slate-700">2021 (Approximate Date)</span>
+                <p className="text-slate-900 font-semibold">Diagnosed with Type 2 Diabetes Mellitus</p>
+                <p className="text-slate-500">Source: Patient Verbal History</p>
+              </div>
+
+              <div className="relative">
+                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-teal-600 border-2 border-white"></div>
+                <span className="font-bold text-teal-800">10 Jan 2025</span>
+                <p className="text-slate-900 font-semibold">OPD Visit: Started Amlodipine 5mg OD for Hypertension</p>
+                <p className="text-slate-500">Source: Scanned OPD Prescription</p>
+              </div>
+
+              <div className="relative">
+                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-teal-600 border-2 border-white"></div>
+                <span className="font-bold text-teal-800">14 Jun 2025</span>
+                <p className="text-slate-900 font-semibold">Hospitalization Discharge: Metformin 850mg BD, HbA1c 8.2%</p>
+                <p className="text-slate-500">Source: Sahyadri Discharge Summary & Metropolis Pathology</p>
+              </div>
+
+              <div className="relative">
+                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-amber-500 border-2 border-white"></div>
+                <span className="font-bold text-amber-900">Today (OPD Pre-Consultation)</span>
+                <p className="text-slate-900 font-semibold">Current Complaint: Chest Discomfort (~3 weeks)</p>
+                <p className="text-slate-500">Source: Multimodal Voice Acquisition</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Right Column: Clinician Notes & Verification Actions */}
+        <div className="space-y-6">
+          
+          {/* Clinician Notes Box */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <Edit3 className="w-4 h-4 text-teal-600" /> Physician Verification Notes
+            </h3>
+            <textarea
+              rows={4}
+              value={doctorNotes}
+              onChange={(e) => setDoctorNotes(e.target.value)}
+              className="w-full text-xs p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              placeholder="Add physician comments or dosage modifications..."
+            ></textarea>
+            <div className="text-[11px] text-slate-500 font-medium">
+              HUMAN-IN-THE-LOOP: AI documentation requires doctor sign-off before export.
+            </div>
+          </div>
+
+          {/* Scanned Physical Documents Preview */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <FileText className="w-4 h-4 text-teal-600" /> Scanned Physical Records (3)
+            </h3>
+            
+            <div className="space-y-2">
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-bold text-slate-900">Discharge Summary</span>
+                  <p className="text-[10px] text-slate-500">Sahyadri Hospital • 14/06/2025</p>
+                </div>
+                <button onClick={() => alert("Viewing document OCR overlay...")} className="text-teal-700 font-bold hover:underline">View OCR</button>
+              </div>
+
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-bold text-slate-900">Handwritten OPD Prescription</span>
+                  <p className="text-[10px] text-slate-500">Dr. Patil OPD • 10/01/2025</p>
+                </div>
+                <button onClick={() => alert("Viewing handwritten prescription OCR...")} className="text-teal-700 font-bold hover:underline">View OCR</button>
+              </div>
+
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                <div>
+                  <span className="font-bold text-slate-900">Laboratory Pathology Report</span>
+                  <p className="text-[10px] text-slate-500">Metropolis Lab • 14/06/2025</p>
+                </div>
+                <button onClick={() => alert("Viewing lab report OCR...")} className="text-teal-700 font-bold hover:underline">View OCR</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Fact Source Modal */}
+      {selectedFact && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white max-w-lg w-full rounded-2xl p-6 space-y-4 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-bold text-slate-900 text-base">Source Evidence Traceability</h3>
+              <button onClick={() => setSelectedFact(null)} className="text-slate-400 hover:text-slate-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            <div className="space-y-2 text-xs text-slate-700">
+              <div><strong className="text-slate-900">Fact Title:</strong> {selectedFact.title}</div>
+              <div><strong className="text-slate-900">Category:</strong> {selectedFact.category}</div>
+              <div><strong className="text-slate-900">Extracted Detail:</strong> {selectedFact.detail}</div>
+              <div className="bg-slate-100 p-3 rounded-xl border border-slate-200">
+                <strong className="text-teal-800 font-bold block mb-1">Source Snippet:</strong>
+                <span className="italic text-slate-800 font-medium">"{selectedFact.snippet}"</span>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button onClick={() => setSelectedFact(null)} className="bg-slate-900 text-white font-bold px-4 py-2 rounded-xl text-xs">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FHIR REST Payload Modal Preview */}
+      {showFhirPreview && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-slate-950 text-emerald-400 max-w-2xl w-full rounded-2xl p-6 space-y-4 shadow-2xl font-mono text-xs overflow-hidden border border-slate-800">
+            <div className="flex items-center justify-between text-white border-b border-slate-800 pb-3">
+              <h3 className="font-bold font-sans text-base flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Exported FHIR R4 REST Bundle & ABDM Consent Artifact
+              </h3>
+              <button onClick={() => setShowFhirPreview(false)} className="text-slate-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="h-64 overflow-y-auto bg-slate-900 p-4 rounded-xl border border-slate-800 text-[11px] leading-relaxed">
+{`{
+  "resourceType": "Bundle",
+  "id": "bundle-enc-501",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-101",
+        "identifier": [{"system": "https://abdm.gov.in/abha", "value": "91-8823-1049-2094"}],
+        "name": [{"text": "Rameshchandra Patil"}],
+        "gender": "male"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {"text": "Type 2 Diabetes Mellitus"},
+        "clinicalStatus": "confirmed"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "medicationCodeableConcept": {"text": "Metformin 500mg BD (Adjusted)"}
+      }
+    }
+  ],
+  "clinsetu_verification": "VERIFIED_BY_DR_VIKRAM_KULKARNI",
+  "abdm_consent_id": "abdm-consent-20260827"
+}`}
+            </div>
+
+            <div className="flex justify-between items-center text-slate-400 text-[11px] font-sans">
+              <span>Status: Successfully pushed to Mock HIS API Endpoint</span>
+              <button onClick={() => setShowFhirPreview(false)} className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl">
+                Done / Return to OPD
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

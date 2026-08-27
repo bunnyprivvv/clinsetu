@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Mic, MicOff, Camera, CheckCircle, Volume2, Shield, ArrowRight, RefreshCw, AlertCircle, FileText, Globe, UserCheck, HelpCircle, QrCode, Sparkles, Scan, FileCheck, Info, PlayCircle, TouchpadIcon, Lock, Check, X, ArrowLeft } from 'lucide-react';
+import { Mic, MicOff, Camera, CheckCircle, Volume2, Shield, ArrowRight, RefreshCw, AlertCircle, FileText, Globe, UserCheck, HelpCircle, QrCode, Sparkles, Scan, FileCheck, Info, PlayCircle, TouchpadIcon, Lock, Check, X, ArrowLeft, Send, PhoneCall } from 'lucide-react';
 
 export default function PatientKiosk({ activeScene }) {
   const [step, setStep] = useState(1);
   const [language, setLanguage] = useState('hi');
   const [consentGranted, setConsentGranted] = useState(false);
-  const [inputMode, setInputMode] = useState('voice'); // 'voice' or 'touch'
-  const [idMethod, setIdMethod] = useState('abha'); // 'abha', 'qr', 'hosp_id', 'new'
+  const [inputMode, setInputMode] = useState('voice');
+  const [idMethod, setIdMethod] = useState('abha');
 
   // Voice Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -23,6 +23,12 @@ export default function PatientKiosk({ activeScene }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
   const [showQrModal, setShowQrModal] = useState(false);
+
+  // WhatsApp Dispatcher state
+  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
+  const [mobileNumber, setMobileNumber] = useState("+91 98230 11204");
+  const [waSending, setWaSending] = useState(false);
+  const [waSentSuccess, setWaSentSuccess] = useState(false);
 
   // Sync with SIH Demo Stepper
   useEffect(() => {
@@ -98,6 +104,15 @@ export default function PatientKiosk({ activeScene }) {
         { id: `doc-0${scannedDocs.length+1}`, type: 'Imaging Report', file: 'chest_xray_report.png', date: '20/01/2026', entities: 'Normal Cardiac Shadow, Clear Lung Fields', confidence: '97%', quality: 'Optimal' }
       ]);
     }, 1400);
+  };
+
+  const handleSendWhatsApp = () => {
+    setWaSending(true);
+    setTimeout(() => {
+      setWaSending(false);
+      setWaSentSuccess(true);
+      setTimeout(() => setWaSentSuccess(false), 4000);
+    }, 1200);
   };
 
   return (
@@ -333,7 +348,6 @@ export default function PatientKiosk({ activeScene }) {
             <p className="text-sm text-slate-600">Choose one method that you prefer.</p>
           </div>
 
-          {/* Mode Selector Buttons */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto">
             <button
               onClick={() => setInputMode('voice')}
@@ -370,7 +384,6 @@ export default function PatientKiosk({ activeScene }) {
             </button>
           </div>
 
-          {/* Chief Complaint Recorder */}
           <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-4 text-left">
             <h4 className="font-extrabold text-base text-slate-900">What brings you to the hospital today?</h4>
             
@@ -498,7 +511,6 @@ export default function PatientKiosk({ activeScene }) {
             </button>
           </div>
 
-          {/* Camera Scan Frame */}
           <div className="relative bg-slate-950 rounded-3xl h-64 flex flex-col items-center justify-center text-white overflow-hidden border-4 border-dashed border-[#22685d] shadow-inner">
             {isScanning ? (
               <div className="flex flex-col items-center space-y-3 z-20">
@@ -518,7 +530,6 @@ export default function PatientKiosk({ activeScene }) {
             )}
           </div>
 
-          {/* Extracted Document Cards */}
           <div className="space-y-3">
             <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">OCR Results ({scannedDocs.length} Documents)</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -553,7 +564,9 @@ export default function PatientKiosk({ activeScene }) {
       {/* STEP 7: REVIEW & SUBMIT TO DOCTOR */}
       {step === 7 && (
         <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl space-y-6">
-          <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-200 flex items-center justify-between">
+          
+          {/* Success Banner */}
+          <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <CheckCircle className="w-8 h-8 text-emerald-600 flex-shrink-0" />
               <div>
@@ -561,13 +574,32 @@ export default function PatientKiosk({ activeScene }) {
                 <p className="text-xs text-emerald-800 font-medium">Please review your information before we send it to your doctor.</p>
               </div>
             </div>
-            <button
-              onClick={() => setShowQrModal(true)}
-              className="bg-[#22685d] hover:bg-[#1c534b] text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"
-            >
-              <QrCode className="w-4 h-4" /> Token Receipt
-            </button>
+
+            {/* Action Buttons: WhatsApp & Token Receipt */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowWhatsAppModal(true)}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md shadow-emerald-700/20 active:scale-95 transition-all"
+              >
+                <PhoneCall className="w-4 h-4 text-emerald-300" /> WhatsApp Summary
+              </button>
+              
+              <button
+                onClick={() => setShowQrModal(true)}
+                className="bg-[#22685d] hover:bg-[#1c534b] text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md active:scale-95 transition-all"
+              >
+                <QrCode className="w-4 h-4" /> Token Receipt
+              </button>
+            </div>
           </div>
+
+          {/* Toast Notification when WhatsApp Sent */}
+          {waSentSuccess && (
+            <div className="bg-emerald-600 text-white p-3.5 rounded-2xl text-xs font-bold flex items-center justify-between shadow-lg animate-bounce">
+              <span>✅ WhatsApp Summary & OPD Token successfully dispatched to {mobileNumber}!</span>
+              <X className="w-4 h-4 cursor-pointer" onClick={() => setWaSentSuccess(false)} />
+            </div>
+          )}
 
           {/* Timeline Summary */}
           <div className="space-y-3">
@@ -589,7 +621,7 @@ export default function PatientKiosk({ activeScene }) {
                 <p className="text-slate-500">Source: Sahyadri Discharge Summary & Metropolis Lab</p>
               </div>
               <div>
-                <span className="font-bold text-teal-900 bg-teal-100 px-2 py-0.5 rounded">Today (OPD Pre-Consultation)</span>
+                <span className="font-bold text-teal-900 bg-teal-100 px-2 py-0.5 rounded">Today (2026 OPD Arrival)</span>
                 <p className="font-bold text-slate-900 mt-1">Current Complaint: Chest Discomfort (~3 weeks)</p>
                 <p className="text-slate-500">Source: Multimodal Voice Acquisition</p>
               </div>
@@ -603,6 +635,83 @@ export default function PatientKiosk({ activeScene }) {
             >
               Submit to Doctor <CheckCircle className="w-6 h-6" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* WhatsApp Dispatcher & Phone Preview Modal */}
+      {showWhatsAppModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
+                  WA
+                </div>
+                <div>
+                  <h3 className="font-black text-slate-900 text-base">WhatsApp Summary Dispatcher</h3>
+                  <p className="text-[11px] text-slate-500">Send instant digital record to patient phone</p>
+                </div>
+              </div>
+              <button onClick={() => setShowWhatsAppModal(false)} className="text-slate-400 hover:text-slate-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Mobile Number Input */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 uppercase">Patient Mobile Number (WhatsApp):</label>
+              <input
+                type="text"
+                value={mobileNumber}
+                onChange={(e) => setMobileNumber(e.target.value)}
+                className="w-full p-3 rounded-xl border border-slate-300 font-mono text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                placeholder="+91 98230 11204"
+              />
+            </div>
+
+            {/* Authentic WhatsApp Message Preview Card */}
+            <div className="bg-[#0b141a] p-4 rounded-2xl space-y-3 font-sans border border-slate-800 shadow-inner">
+              <div className="bg-[#005c4b] text-white p-3.5 rounded-2xl rounded-tr-none max-w-sm ml-auto space-y-2 text-xs shadow-md">
+                <div className="font-bold text-emerald-200 border-b border-emerald-600/60 pb-1">
+                  🏥 ClinSetu / MediKiosk OPD Summary
+                </div>
+                <div className="space-y-1 text-[11px] leading-relaxed">
+                  <div>👤 <strong>Patient:</strong> Rameshchandra Patil</div>
+                  <div>🎫 <strong>OPD Token:</strong> A-42 (Cardiology - Room #4)</div>
+                  <div>🆔 <strong>ABHA ID:</strong> 91-8823-1049-2094</div>
+                  <div>📋 <strong>Chief Complaint:</strong> Chest Discomfort (~3 weeks)</div>
+                  <div>💊 <strong>Verified Meds:</strong> Metformin 500mg BD, Amlodipine 5mg</div>
+                  <div>🔬 <strong>Key Lab:</strong> HbA1c 8.2% (14/06/2025)</div>
+                </div>
+
+                {/* QR Code Embedded in WA message */}
+                <div className="bg-white p-2 rounded-xl text-center text-slate-900 space-y-1">
+                  <QrCode className="w-16 h-16 mx-auto text-slate-900" />
+                  <span className="text-[9px] font-extrabold uppercase tracking-wider block">Scan for Digital EHR</span>
+                </div>
+
+                <div className="text-[9px] text-emerald-200/80 text-right font-mono">
+                  19:42 ✓✓ Delivered
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-2">
+              <button
+                onClick={() => setShowWhatsAppModal(false)}
+                className="text-xs text-slate-500 font-bold hover:text-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSendWhatsApp}
+                disabled={waSending}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-md active:scale-95 transition-all"
+              >
+                <Send className="w-4 h-4" /> {waSending ? "Sending via WhatsApp API..." : "Send to WhatsApp Now"}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -10,20 +10,14 @@ export default {
         sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        clinical: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          500: '#0284c7',
-          600: '#0369a1',
-          700: '#075985',
-          800: '#0c4a6e',
-          900: '#0a3654',
-        },
-        semantic: {
-          verified: '#10b981', // Green
-          warning: '#f59e0b',  // Yellow/Amber
-          critical: '#ef4444', // Red
-          info: '#3b82f6'      // Blue
+        brand: {
+          50: '#f0f7f6',
+          100: '#d9ece9',
+          500: '#2f8275',
+          600: '#22685d', // MediKiosk Deep Teal Primary
+          700: '#1c534b', // MediKiosk Dark Teal Hover
+          800: '#153f39',
+          900: '#0f172a', // Slate 900
         }
       }
     },

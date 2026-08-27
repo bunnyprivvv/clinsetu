@@ -2,22 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #22685d;
+  --color-primary-hover: #1c534b;
+  --color-primary-light: #2f8275;
+  --color-primary-soft: rgba(34, 104, 93, 0.1);
+  --color-dark: #0f172a;
+}
+
 @layer base {
   body {
-    @apply bg-slate-100 text-slate-900 font-sans antialiased min-h-screen;
+    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen selection:bg-[#22685d] selection:text-white;
   }
 }
 
+.kiosk-card {
+  @apply bg-white rounded-3xl border border-slate-200 shadow-lg p-6 md:p-8 transition-all;
+}
+
 .kiosk-btn {
-  @apply text-xl font-bold py-5 px-8 rounded-2xl shadow-md border-2 transition-all transform active:scale-95 focus:outline-none flex items-center justify-center gap-4;
+  @apply text-xl font-bold py-4 px-8 rounded-2xl shadow-md border-2 transition-all transform active:scale-95 focus:outline-none flex items-center justify-center gap-3;
 }
 
 .kiosk-btn-primary {
-  @apply bg-teal-600 hover:bg-teal-700 text-white border-teal-500 shadow-teal-900/10;
+  @apply bg-[#22685d] hover:bg-[#1c534b] text-white border-[#1c534b] shadow-[#22685d]/20;
 }
 
 .kiosk-btn-secondary {
-  @apply bg-white hover:bg-slate-50 text-slate-800 border-slate-300 shadow-slate-200;
+  @apply bg-white hover:bg-slate-50 text-slate-800 border-slate-300 shadow-slate-200/60;
 }
 
 .waveform-bar {
@@ -30,17 +42,33 @@
 }
 
 .badge-verified {
-  @apply bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+  @apply bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5;
 }
 
 .badge-warning {
-  @apply bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+  @apply bg-amber-50 text-amber-900 border border-amber-300 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5;
 }
 
 .badge-critical {
-  @apply bg-rose-100 text-rose-800 border border-rose-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+  @apply bg-rose-50 text-rose-800 border border-rose-300 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5;
 }
 
 .badge-info {
-  @apply bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1;
+  @apply bg-teal-50 text-[#22685d] border border-teal-200 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #22685d;
 }

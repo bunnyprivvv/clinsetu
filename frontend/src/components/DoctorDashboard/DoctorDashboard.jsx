@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Stethoscope, AlertTriangle, FileText, CheckCircle2, ShieldCheck, Clock, ExternalLink, Edit3, Send, ChevronRight, Eye, Check, X, Copy, Filter, ZoomIn, FileSearch, Sparkles } from 'lucide-react';
+import { Stethoscope, AlertTriangle, FileText, CheckCircle2, ShieldCheck, Clock, ExternalLink, Edit3, Send, ChevronRight, Eye, Check, X, Copy, Filter, ZoomIn, FileSearch, Sparkles, User, MessageSquare } from 'lucide-react';
 
 export default function DoctorDashboard({ activeScene }) {
+  const [selectedPatientId, setSelectedPatientId] = useState('pat-101');
   const [selectedFact, setSelectedFact] = useState(null);
   const [viewDocModal, setViewDocModal] = useState(null);
   const [doctorNotes, setDoctorNotes] = useState("Patient interviewed in person. Confirmed Metformin 850mg dosage post-discharge. Adjusted to 500mg due to mild GI intolerance.");
@@ -14,16 +15,13 @@ export default function DoctorDashboard({ activeScene }) {
   const [metforminDosage, setMetforminDosage] = useState("500 mg BD (Adjusted post-consult)");
   const [showConflictResolver, setShowConflictResolver] = useState(false);
 
-  const patient = {
-    id: "pat-101",
-    name: "Rameshchandra Patil",
-    age: 65,
-    gender: "Male",
-    abha_id: "91-8823-1049-2094",
-    visit_id: "enc-501",
-    token: "A-42",
-    opd: "Cardiology / Internal Medicine OPD"
-  };
+  const patientList = [
+    { id: "pat-101", token: "A-42", name: "Rameshchandra Patil", age: 65, gender: "Male", abha_id: "91-8823-1049-2094", status: "Completed Intake", redFlags: 1 },
+    { id: "pat-102", token: "A-43", name: "Sunita Sharma", age: 48, gender: "Female", abha_id: "91-7712-4091-1182", status: "In Progress", redFlags: 0 },
+    { id: "pat-103", token: "A-44", name: "Anil Kumar Patel", age: 72, gender: "Male", abha_id: "91-6640-9921-3012", status: "Waiting", redFlags: 0 }
+  ];
+
+  const currentPatient = patientList.find(p => p.id === selectedPatientId) || patientList[0];
 
   const clinicalFacts = [
     {
@@ -98,35 +96,54 @@ export default function DoctorDashboard({ activeScene }) {
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
       
+      {/* Patient Selector Bar */}
+      <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between overflow-x-auto">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-black uppercase text-slate-400 tracking-wider">All Patients:</span>
+          {patientList.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => setSelectedPatientId(p.id)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                selectedPatientId === p.id
+                  ? 'bg-[#22685d] text-white shadow-md'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <span className="font-extrabold">{p.token}</span>
+              <span>{p.name}</span>
+              {p.redFlags > 0 && <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 rounded-full">{p.redFlags} Alert</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Patient Demographics Banner */}
-      <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white font-extrabold text-2xl flex items-center justify-center shadow-lg">
-            {patient.name[0]}
+          <div className="w-14 h-14 rounded-2xl bg-[#0f172a] text-white font-extrabold text-2xl flex items-center justify-center shadow-lg">
+            {currentPatient.name[0]}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-slate-900">{patient.name}</h2>
-              <span className="text-xs bg-slate-100 font-bold px-2.5 py-0.5 rounded-full text-slate-700">{patient.age}Y / {patient.gender}</span>
+              <h2 className="text-xl font-bold text-slate-900">{currentPatient.name}</h2>
+              <span className="text-xs bg-slate-100 font-bold px-2.5 py-0.5 rounded-full text-slate-700">{currentPatient.age}Y / {currentPatient.gender}</span>
               <span className="badge-verified font-bold">ABHA Linked</span>
             </div>
-            <p className="text-xs text-slate-500 font-medium">
-              ABHA: <span className="font-mono text-slate-800 font-bold">{patient.abha_id}</span> • OPD Token <span className="font-extrabold text-teal-700">{patient.token}</span> ({patient.opd})
+            <p className="text-xs text-slate-500 font-medium mt-0.5">
+              ABHA: <span className="font-mono text-slate-800 font-bold">{currentPatient.abha_id}</span> • Token <span className="font-extrabold text-[#22685d]">{currentPatient.token}</span> (Cardiology OPD)
             </p>
           </div>
         </div>
 
-        {/* Doctor Verification Status */}
+        {/* Doctor Action Buttons */}
         <div className="flex items-center gap-3">
-          {isVerified ? (
-            <span className="badge-verified text-sm px-3.5 py-2 font-bold shadow-sm">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Clinician Verified & Sent to HIS
-            </span>
-          ) : (
-            <span className="badge-warning text-sm px-3.5 py-2 font-bold shadow-sm">
-              <AlertTriangle className="w-4 h-4 text-amber-600" /> Clinician Review Pending
-            </span>
-          )}
+          <button
+            onClick={() => alert("Prompting patient for additional information...")}
+            className="px-4 py-2.5 rounded-2xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center gap-1.5"
+          >
+            <MessageSquare className="w-4 h-4 text-slate-600" /> Ask Patient
+          </button>
 
           <button
             onClick={handleVerifyAndSend}
@@ -134,20 +151,20 @@ export default function DoctorDashboard({ activeScene }) {
             className={`px-5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 transition-all shadow-md active:scale-95 ${
               isVerified
                 ? 'bg-slate-200 text-slate-500 cursor-not-allowed border border-slate-300'
-                : 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/20'
+                : 'bg-[#22685d] hover:bg-[#1c534b] text-white shadow-[#22685d]/20'
             }`}
           >
-            <Send className="w-4 h-4" /> Verify & Send to HIS
+            <Send className="w-4 h-4" /> Confirm Summary & Send to HIS
           </button>
         </div>
       </div>
 
-      {/* Safety Conflict Banner */}
+      {/* Red Flag Trigger Alert Banner */}
       <div className="bg-amber-50 border-2 border-amber-300 p-5 rounded-3xl space-y-2 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-amber-950 font-extrabold text-sm">
             <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            AI Conflict Detection Engine — Medication Dosage Discrepancy
+            MediKiosk AI Red Flag Trigger — Medication Dosage Discrepancy
           </div>
           <button
             onClick={() => setShowConflictResolver(true)}
@@ -171,7 +188,7 @@ export default function DoctorDashboard({ activeScene }) {
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <FileText className="w-4 h-4 text-teal-600" /> Chief Complaint & History of Present Illness (HPI)
+                <FileText className="w-4 h-4 text-[#22685d]" /> Chief Complaint & History of Present Illness (HPI)
               </h3>
               <span className="badge-info text-[10px] uppercase">Structured HPI</span>
             </div>
@@ -189,7 +206,7 @@ export default function DoctorDashboard({ activeScene }) {
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-teal-600" /> Evidence-Linked Clinical Facts
+                <ShieldCheck className="w-4 h-4 text-[#22685d]" /> Evidence-Linked Clinical Facts
               </h3>
               <span className="text-xs text-slate-500 font-medium">Click fact to view original source evidence</span>
             </div>
@@ -212,11 +229,11 @@ export default function DoctorDashboard({ activeScene }) {
                       {fact.status === 'conflict' && <span className="badge-critical text-[10px]">Conflict Flag</span>}
                     </div>
                     <p className="text-xs text-slate-600 font-medium">{fact.detail}</p>
-                    <div className="text-[10px] text-teal-700 font-bold flex items-center gap-1">
+                    <div className="text-[10px] text-[#22685d] font-bold flex items-center gap-1">
                       Source: {fact.source} • Confidence: {fact.confidence}
                     </div>
                   </div>
-                  <Eye className="w-5 h-5 text-slate-400 hover:text-teal-600 transition-colors" />
+                  <Eye className="w-5 h-5 text-slate-400 hover:text-[#22685d] transition-colors" />
                 </div>
               ))}
             </div>
@@ -226,7 +243,7 @@ export default function DoctorDashboard({ activeScene }) {
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <Clock className="w-4 h-4 text-teal-600" /> Reconstructed Temporal Timeline (2019 - 2026)
+                <Clock className="w-4 h-4 text-[#22685d]" /> Reconstructed Temporal Timeline (2019 - 2026)
               </h3>
               
               {/* Filter Buttons */}
@@ -236,7 +253,7 @@ export default function DoctorDashboard({ activeScene }) {
                     key={f}
                     onClick={() => setTimelineFilter(f)}
                     className={`px-2 py-0.5 rounded-lg transition-all ${
-                      timelineFilter === f ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'
+                      timelineFilter === f ? 'bg-[#22685d] text-white shadow-sm' : 'text-slate-600 hover:bg-white'
                     }`}
                   >
                     {f}
@@ -254,15 +271,15 @@ export default function DoctorDashboard({ activeScene }) {
               </div>
 
               <div className="relative">
-                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-teal-600 border-2 border-white"></div>
-                <span className="font-bold text-teal-800">10 Jan 2025</span>
+                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-[#22685d] border-2 border-white"></div>
+                <span className="font-bold text-[#22685d]">10 Jan 2025</span>
                 <p className="text-slate-900 font-bold">OPD Visit: Started Amlodipine 5mg OD for Hypertension</p>
                 <p className="text-slate-500">Source: Scanned OPD Prescription</p>
               </div>
 
               <div className="relative">
-                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-teal-600 border-2 border-white"></div>
-                <span className="font-bold text-teal-800">14 Jun 2025</span>
+                <div className="absolute -left-[27px] top-0 w-3.5 h-3.5 rounded-full bg-[#22685d] border-2 border-white"></div>
+                <span className="font-bold text-[#22685d]">14 Jun 2025</span>
                 <p className="text-slate-900 font-bold">Hospitalization Discharge: Metformin 850mg BD, HbA1c 8.2%</p>
                 <p className="text-slate-500">Source: Sahyadri Discharge Summary & Metropolis Lab</p>
               </div>
@@ -284,13 +301,13 @@ export default function DoctorDashboard({ activeScene }) {
           {/* Clinician Verification Notes Box */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3">
             <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <Edit3 className="w-4 h-4 text-teal-600" /> Physician Verification Notes
+              <Edit3 className="w-4 h-4 text-[#22685d]" /> Physician Verification Notes
             </h3>
             <textarea
               rows={4}
               value={doctorNotes}
               onChange={(e) => setDoctorNotes(e.target.value)}
-              className="w-full text-xs p-3.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none font-sans"
+              className="w-full text-xs p-3.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-[#22685d] focus:outline-none font-sans"
               placeholder="Add physician comments or dosage modifications..."
             ></textarea>
             <div className="text-[11px] text-slate-500 font-medium leading-relaxed">
@@ -298,10 +315,10 @@ export default function DoctorDashboard({ activeScene }) {
             </div>
           </div>
 
-          {/* Scanned Physical Documents List with Interactive OCR Viewer */}
+          {/* Scanned Physical Documents List */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3">
             <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <FileSearch className="w-4 h-4 text-teal-600" /> Scanned Medical Records ({scannedDocuments.length})
+              <FileSearch className="w-4 h-4 text-[#22685d]" /> Scanned Medical Records ({scannedDocuments.length})
             </h3>
             
             <div className="space-y-2">
@@ -313,7 +330,7 @@ export default function DoctorDashboard({ activeScene }) {
                   </div>
                   <button
                     onClick={() => setViewDocModal(doc)}
-                    className="bg-white border border-teal-500 text-teal-700 font-bold px-3 py-1.5 rounded-xl hover:bg-teal-50 shadow-sm text-[11px] flex items-center gap-1"
+                    className="bg-white border border-[#22685d] text-[#22685d] font-bold px-3 py-1.5 rounded-xl hover:bg-teal-50 shadow-sm text-[11px] flex items-center gap-1"
                   >
                     <ZoomIn className="w-3.5 h-3.5" /> View OCR
                   </button>
@@ -370,7 +387,7 @@ export default function DoctorDashboard({ activeScene }) {
               <div><strong className="text-slate-900">Category:</strong> {selectedFact.category}</div>
               <div><strong className="text-slate-900">Extracted Detail:</strong> {selectedFact.detail}</div>
               <div className="bg-slate-100 p-3.5 rounded-2xl border border-slate-200">
-                <strong className="text-teal-800 font-bold block mb-1">Source Snippet:</strong>
+                <strong className="text-[#22685d] font-bold block mb-1">Source Snippet:</strong>
                 <span className="italic text-slate-900 font-semibold">"{selectedFact.snippet}"</span>
               </div>
             </div>

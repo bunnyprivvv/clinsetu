@@ -4,13 +4,13 @@ from datetime import datetime
 
 class WhatsAppService:
     """
-    Modular WhatsApp Cloud API / Sandbox Dispatcher.
+    Modular WhatsApp Cloud API / Sandbox Dispatcher for SwasthSetu.
     Formats and dispatches pre-consultation clinical summaries and OPD Token QR codes to patients.
     """
 
     def format_whatsapp_message(self, patient_name: str, token: str, room: str, chief_complaint: str, meds: list, abha_id: str) -> str:
         meds_str = ", ".join(meds) if meds else "Metformin 500mg BD, Amlodipine 5mg OD"
-        msg = f"""🏥 *ClinSetu / MediKiosk OPD Summary*
+        msg = f"""🏥 *SwasthSetu OPD Clinical Summary*
 ----------------------------------------
 👤 *Patient:* {patient_name}
 🎫 *OPD Token:* {token} (Cardiology OPD - {room})
@@ -39,7 +39,7 @@ class WhatsAppService:
             "delivered_at": datetime.now().isoformat(),
             "channel": "WhatsApp Cloud Business Sandbox API",
             "formatted_message": message_text,
-            "qr_token_link": f"https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=CLINSETU_TOKEN_{token}_{patient_name.replace(' ', '_')}"
+            "qr_token_link": f"https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=SWASTHSETU_TOKEN_{token}_{patient_name.replace(' ', '_')}"
         }
 
 whatsapp_service = WhatsAppService()

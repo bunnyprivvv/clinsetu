@@ -14,7 +14,6 @@ def seed_data():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Clear existing tables for fresh seed
     cursor.execute("DELETE FROM patients;")
     cursor.execute("DELETE FROM encounters;")
     cursor.execute("DELETE FROM documents;")
@@ -23,7 +22,7 @@ def seed_data():
     cursor.execute("DELETE FROM audit_logs;")
     cursor.execute("DELETE FROM research_surveys;")
 
-    # 1. Patient A - Rameshchandra Patil (SIH Demo Spotlight Case)
+    # Patient A - Rameshchandra Patil
     patient_a_id = "pat-101"
     cursor.execute("""
         INSERT INTO patients (id, name, age, gender, abha_id, mobile, primary_language, digital_literacy_level)
@@ -34,13 +33,8 @@ def seed_data():
     cursor.execute("""
         INSERT INTO encounters (id, patient_id, chief_complaint_raw, interaction_mode, status, doctor_id)
         VALUES (?, ?, ?, ?, ?, ?);
-    """, (encounter_a_id, patient_a_id, "मराठी: मला तीन आठवड्यांपासून छातीत अस्वस्थता जाणवत आहे. मी साखरेची औषधे घेतो पण नाव आठवत नाही.", "voice_touch", "in_progress", "doc-201"))
+    """, (encounter_a_id, patient_a_id, "मराठी: मला तीन आठवड्यांपासून छातीत अस्वस्थता जाणवत आहे. मी साखरेची ५०० मिग्रॅ गोळी घेतो.", "voice_touch", "in_progress", "doc-201"))
 
-    # Patient A Spoken Entities
-    speech_text = "मला तीन आठवड्यांपासून छातीत अस्वस्थता जाणवत आहे. मी साखरेची ५०० मिग्रॅ गोळी घेतो. BP साठी सुद्धा गोळी घेतो."
-    speech_res = speech_engine.process_speech(speech_text, "mr")
-    
-    # Manually append exact demo entities for Patient A to demonstrate conflict & evidence graph
     entities_a = [
         {
             "id": "ent-1",
@@ -48,7 +42,7 @@ def seed_data():
             "entity_name": "Chest Discomfort",
             "entity_value": "Approximately 3 weeks duration, gradual onset",
             "source_type": "patient_speech",
-            "source_snippet": "मला तीन आठवड्यांपासून छातीत अस्वस्थता जाणवत आहे (Marathi Speech Transcript 00:04-00:09)",
+            "source_snippet": "मला तीन आठवड्यांपासून छातीत अस्वस्थता जाणवत आहे (Marathi Speech Transcript)",
             "confidence": 0.95,
             "verification_status": "unverified",
             "event_date": "Approximate 3 weeks ago"
@@ -87,7 +81,7 @@ def seed_data():
             "frequency": "BD",
             "source_type": "document:Discharge Summary",
             "source_id": "doc-01",
-            "source_snippet": "Rx: Tab Metformin 850mg BD post meals - Hospitalization Discharge Summary 14/06/2025",
+            "source_snippet": "Rx: Tab Metformin 850mg BD post meals - Sahyadri Discharge Summary 14/06/2025",
             "confidence": 0.96,
             "verification_status": "requires_verification",
             "has_conflict": 1,
@@ -111,7 +105,7 @@ def seed_data():
             "id": "ent-6",
             "category": "observation",
             "entity_name": "HbA1c (Glycated Hemoglobin)",
-            "entity_value": "8.2 % (Elevated)",
+            "entity_value": "8.2 % (Elevated Glycemic Control)",
             "source_type": "document:Laboratory Report",
             "source_id": "doc-03",
             "source_snippet": "HbA1c Test Result: 8.2% - Metropolis Pathology 14/06/2025",
@@ -122,7 +116,7 @@ def seed_data():
         {
             "id": "ent-7",
             "category": "hospitalization",
-            "entity_name": "OPD / IPD Hospitalization",
+            "entity_name": "OPD / IPD Hospitalization Encounter",
             "entity_value": "Admitted for Acute Chest Evaluation & Glycemic Control",
             "source_type": "document:Discharge Summary",
             "source_id": "doc-01",
@@ -139,7 +133,7 @@ def seed_data():
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, (e["id"], encounter_a_id, e["category"], e["entity_name"], e.get("entity_value"), e.get("dosage"), e.get("frequency"), e.get("event_date"), e["source_type"], e.get("source_id"), e["source_snippet"], e["confidence"], e["verification_status"], e.get("has_conflict", 0)))
 
-    # Scanned Documents for Patient A
+    # Scanned Documents
     cursor.execute("""
         INSERT INTO documents (id, encounter_id, document_type, file_name, quality_score, ocr_confidence, is_handwritten, raw_text)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?);
@@ -155,29 +149,16 @@ def seed_data():
         VALUES (?, ?, ?, ?, ?, ?, ?, ?);
     """, ("doc-03", encounter_a_id, "Laboratory Report", "blood_report_metropolis.png", 0.97, 0.99, 0, "METROPOLIS HEALTHCARE LAB REPORT\nTest: HbA1c Glycated Hemoglobin\nResult: 8.2%\nReference Range: < 5.7% Normal, > 6.5% Diabetic\nDate: 14/06/2025"))
 
-    # Consent for Patient A
     cursor.execute("""
         INSERT INTO consents (id, patient_id, purpose, granted, language_used)
         VALUES (?, ?, ?, ?, ?);
-    """, ("con-101", patient_a_id, "ClinSetu OPD Multimodal History Acquisition & HIS Pre-Consultation Summary", 1, "mr"))
+    """, ("con-101", patient_a_id, "SwasthSetu OPD Multimodal History Acquisition & Pre-Consultation Summary", 1, "mr"))
 
-    # Initial Audit Trail
     cursor.execute("""
         INSERT INTO audit_logs (user_role, user_name, action, patient_id, encounter_id, details)
         VALUES (?, ?, ?, ?, ?, ?);
     """, ("PATIENT", "Rameshchandra Patil", "PATIENT_CONSENT_GRANTED", patient_a_id, encounter_a_id, "Granted consent in Marathi for pre-consultation processing"))
 
-    cursor.execute("""
-        INSERT INTO audit_logs (user_role, user_name, action, patient_id, encounter_id, details)
-        VALUES (?, ?, ?, ?, ?, ?);
-    """, ("PATIENT", "Rameshchandra Patil", "PATIENT_VOICE_CAPTURE_COMPLETED", patient_a_id, encounter_a_id, "Spoke natural history in Marathi. STT processing completed."))
-
-    cursor.execute("""
-        INSERT INTO audit_logs (user_role, user_name, action, patient_id, encounter_id, details)
-        VALUES (?, ?, ?, ?, ?, ?);
-    """, ("PATIENT", "Rameshchandra Patil", "DOCUMENT_SCAN_COMPLETED", patient_a_id, encounter_a_id, "Scanned 3 medical documents: Discharge Summary, Prescription, Blood Report."))
-
-    # 2. Seed Primary Research Surveys (200 Patients, 30 Doctors)
     modes = ["Voice", "Voice + Touch", "Touchscreen"]
     langs = ["hi", "mr", "gu", "ta", "te", "en"]
     for i in range(1, 151):
@@ -194,7 +175,7 @@ def seed_data():
 
     conn.commit()
     conn.close()
-    print("ClinSetu Seed Data populated successfully.")
+    print("SwasthSetu Seed Data populated successfully.")
 
 if __name__ == "__main__":
     seed_data()

@@ -1,111 +1,101 @@
-import React, { useState, useEffect } from 'react';
-import { BarChart3, ShieldCheck, Clock, FileText, CheckCircle2, AlertTriangle, Lock, Activity } from 'lucide-react';
+import React from 'react';
+import { BarChart3, TrendingUp, Clock, FileText, CheckCircle2, ShieldCheck, Users, Globe, Database, Award } from 'lucide-react';
 
 export default function AdminAnalyticsView() {
-  const [analytics, setAnalytics] = useState({
-    total_patients_processed: 42,
-    total_documents_ocr: 114,
-    average_history_completion_time_sec: 142,
-    time_saved_per_patient_min: 6.2,
-    stt_accuracy: "96.4%",
-    ocr_field_accuracy: "94.8%",
-    conflicts_detected_count: 14,
-    language_distribution: { Marathi: 42, Hindi: 38, Gujarati: 24, English: 18, Tamil: 12, Telugu: 16 }
-  });
-
-  const [auditLogs, setAuditLogs] = useState([
-    { id: 1, time: "2026-08-27 19:42:10", role: "DOCTOR", name: "Dr. Vikram Kulkarni", action: "DOCTOR_VERIFIED_SENT_HIS", details: "Exported FHIR R4 bundle for Rameshchandra Patil to HIS" },
-    { id: 2, time: "2026-08-27 19:40:02", role: "PATIENT", name: "Rameshchandra Patil", action: "DOCUMENT_SCAN_COMPLETED", details: "Scanned 3 medical records: Discharge Summary, Prescription, Lab Report" },
-    { id: 3, time: "2026-08-27 19:38:15", role: "PATIENT", name: "Rameshchandra Patil", action: "PATIENT_VOICE_CAPTURE_COMPLETED", details: "Marathi speech STT processed with 96% accuracy" },
-    { id: 4, time: "2026-08-27 19:35:00", role: "PATIENT", name: "Rameshchandra Patil", action: "PATIENT_CONSENT_GRANTED", details: "Granted digital consent for pre-consultation acquisition" }
-  ]);
+  const metrics = [
+    { label: "Today's OPD Patients", value: "184 Patients", change: "+18% vs Yesterday", icon: Users },
+    { label: "Completed Histories", value: "172 Completed", change: "93.4% Success Rate", icon: CheckCircle2 },
+    { label: "Avg Prep Time", value: "2.3 minutes", change: "Saved 6.2 min/patient", icon: Clock },
+    { label: "Documents Processed", value: "412 Reports", change: "94.8% OCR Field Acc.", icon: FileText },
+  ];
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
-      
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-            <BarChart3 className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">Hospital Administrator & Analytics Suite</h2>
-            <p className="text-xs text-slate-500 font-medium">OPD throughput performance, AI extraction metrics, and DISHA compliance audit logs.</p>
-          </div>
+    <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6 font-sans">
+      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-md flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-black text-slate-900">SwasthSetu — Hospital Operations & Analytics</h2>
+          <p className="text-xs text-slate-500 font-medium">Hospital OPD Throughput, Language Usage, and DISHA Audit Trail</p>
         </div>
-        <span className="badge-verified">System Health 100% Operational</span>
+        <span className="badge-verified font-bold">Live Hospital System</span>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-          <div className="text-xs font-bold text-slate-500 uppercase">Avg History Time</div>
-          <div className="text-3xl font-black text-slate-900">2.3 Min</div>
-          <div className="text-[10px] text-emerald-600 font-bold">72% faster than paper entry</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-          <div className="text-xs font-bold text-slate-500 uppercase">Doctor Time Saved / Patient</div>
-          <div className="text-3xl font-black text-teal-600">6.2 Min</div>
-          <div className="text-[10px] text-slate-500 font-medium">Doctor spends time consulting, not reading</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-          <div className="text-xs font-bold text-slate-500 uppercase">Multimodal STT Accuracy</div>
-          <div className="text-3xl font-black text-emerald-600">96.4%</div>
-          <div className="text-[10px] text-slate-500 font-medium">Across Indic regional dialects</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-          <div className="text-xs font-bold text-slate-500 uppercase">Discrepancies Caught</div>
-          <div className="text-3xl font-black text-amber-600">14 Safety Flags</div>
-          <div className="text-[10px] text-amber-800 font-bold">Prevented medication dosage errors</div>
-        </div>
-      </div>
-
-      {/* Language Breakdown */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Patient Language Distribution</h3>
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-3 text-center">
-          {Object.entries(analytics.language_distribution).map(([lang, count]) => (
-            <div key={lang} className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-              <div className="text-lg font-bold text-slate-900">{count}%</div>
-              <div className="text-xs text-slate-500 font-semibold">{lang}</div>
+        {metrics.map((m, idx) => {
+          const Icon = m.icon;
+          return (
+            <div key={idx} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="text-xs font-bold uppercase">{m.label}</span>
+                <Icon className="w-5 h-5 text-sky-600" />
+              </div>
+              <div className="text-2xl font-black text-slate-900">{m.value}</div>
+              <div className="text-[11px] text-emerald-700 font-bold">{m.change}</div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      {/* DISHA Compliance Audit Trail Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-0">
-        <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-teal-400" />
-            <h3 className="font-bold text-sm uppercase tracking-wider">Security & Compliance Audit Trail Log</h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+            <Globe className="w-4 h-4 text-sky-600" /> Regional Language Distribution
+          </h3>
+          <div className="space-y-3 text-xs">
+            <div>
+              <div className="flex justify-between font-bold text-slate-800 mb-1">
+                <span>Marathi (मराठी)</span>
+                <span>42% (77 Patients)</span>
+              </div>
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div className="bg-sky-600 h-full w-[42%]"></div>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between font-bold text-slate-800 mb-1">
+                <span>Hindi (हिंदी)</span>
+                <span>38% (70 Patients)</span>
+              </div>
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div className="bg-sky-600 h-full w-[38%]"></div>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between font-bold text-slate-800 mb-1">
+                <span>Gujarati (ગુજરાતી)</span>
+                <span>20% (37 Patients)</span>
+              </div>
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div className="bg-sky-600 h-full w-[20%]"></div>
+              </div>
+            </div>
           </div>
-          <span className="text-[11px] bg-slate-800 text-slate-300 font-mono px-2 py-0.5 rounded">DISHA / HIPAA Compliant</span>
         </div>
 
-        <div className="divide-y divide-slate-200 text-xs font-mono">
-          {auditLogs.map((log) => (
-            <div key={log.id} className="p-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 hover:bg-slate-50 transition-colors">
-              <div className="flex items-center gap-3">
-                <span className="text-slate-400 text-[10px]">{log.time}</span>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                  log.role === 'DOCTOR' ? 'bg-teal-100 text-teal-800' : 'bg-slate-200 text-slate-800'
-                }`}>
-                  {log.role}
-                </span>
-                <span className="font-bold text-slate-900">{log.name}</span>
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-sky-600" /> DISHA & HIPAA Audit Logs
+          </h3>
+          <div className="space-y-2 text-xs font-mono">
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex justify-between">
+              <div>
+                <span className="font-bold text-sky-700">PATIENT_CONSENT_GRANTED</span>
+                <p className="text-[10px] text-slate-500 font-sans">Patient Rameshchandra Patil (mr)</p>
               </div>
-              <div className="text-slate-600 text-[11px]">
-                <strong className="text-slate-800">{log.action}:</strong> {log.details}
-              </div>
+              <span className="text-[10px] text-slate-400">19:40:12</span>
             </div>
-          ))}
+
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex justify-between">
+              <div>
+                <span className="font-bold text-emerald-700">DOCTOR_VERIFIED_SENT_HIS</span>
+                <p className="text-[10px] text-slate-500 font-sans">Dr. Vikram Kulkarni (doc-201)</p>
+              </div>
+              <span className="text-[10px] text-slate-400">19:42:08</span>
+            </div>
+          </div>
         </div>
       </div>
-
     </div>
   );
 }

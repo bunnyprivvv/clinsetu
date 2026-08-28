@@ -3,33 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #22685d;
-  --color-primary-hover: #1c534b;
-  --color-primary-light: #2f8275;
-  --color-primary-soft: rgba(34, 104, 93, 0.1);
+  --color-primary: #0284c7;
+  --color-primary-hover: #0369a1;
   --color-dark: #0f172a;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen selection:bg-[#22685d] selection:text-white;
+    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen selection:bg-sky-600 selection:text-white;
   }
 }
 
-.kiosk-card {
-  @apply bg-white rounded-3xl border border-slate-200 shadow-lg p-6 md:p-8 transition-all;
+/* Patient Kiosk Controls (WCAG 44px+ touch targets) */
+.patient-card {
+  @apply bg-white rounded-3xl border border-slate-200 shadow-xl p-6 md:p-10 transition-all;
 }
 
-.kiosk-btn {
-  @apply text-xl font-bold py-4 px-8 rounded-2xl shadow-md border-2 transition-all transform active:scale-95 focus:outline-none flex items-center justify-center gap-3;
+.patient-btn-primary {
+  @apply text-xl font-extrabold py-5 px-8 rounded-2xl shadow-lg bg-sky-600 hover:bg-sky-700 text-white border-2 border-sky-500 transition-all transform active:scale-95 flex items-center justify-center gap-3 cursor-pointer min-h-[56px];
 }
 
-.kiosk-btn-primary {
-  @apply bg-[#22685d] hover:bg-[#1c534b] text-white border-[#1c534b] shadow-[#22685d]/20;
+.patient-btn-secondary {
+  @apply text-lg font-bold py-4 px-6 rounded-2xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-all transform active:scale-95 flex items-center justify-center gap-3 cursor-pointer min-h-[52px];
 }
 
-.kiosk-btn-secondary {
-  @apply bg-white hover:bg-slate-50 text-slate-800 border-slate-300 shadow-slate-200/60;
+.patient-choice-card {
+  @apply p-6 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between text-left min-h-[64px];
 }
 
 .waveform-bar {
@@ -54,7 +53,7 @@
 }
 
 .badge-info {
-  @apply bg-teal-50 text-[#22685d] border border-teal-200 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5;
+  @apply bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5;
 }
 
 /* Custom scrollbars */
@@ -70,5 +69,5 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #22685d;
+  background: #0284c7;
 }

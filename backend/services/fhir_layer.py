@@ -3,8 +3,8 @@ from datetime import datetime
 
 class FHIRIntegrationLayer:
     """
-    Mock HIS / FHIR Integration REST API Layer.
-    Transforms ClinSetu clinical entities into standard HL7 FHIR R4 resources.
+    Mock HIS / FHIR Integration REST API Layer for SwasthSetu.
+    Transforms clinical entities into standard HL7 FHIR R4 resources.
     Labeled explicitly as Mock HIS / FHIR Integration Layer for prototype demonstration.
     """
 
@@ -84,8 +84,8 @@ class FHIRIntegrationLayer:
             },
             "type": "collection",
             "entry": entries,
-            "clinsetu_verification_status": "DOCTOR_VERIFIED_AND_SENT_TO_HIS",
-            "mock_his_system": "ClinSetu Mock Hospital Information System (HIS) REST Bridge v1.0"
+            "swasthsetu_verification_status": "DOCTOR_VERIFIED_AND_SENT_TO_HIS",
+            "mock_his_system": "SwasthSetu Mock Hospital Information System (HIS) REST Bridge v2.0"
         }
 
 fhir_layer = FHIRIntegrationLayer()
